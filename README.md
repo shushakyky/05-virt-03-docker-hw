@@ -37,3 +37,16 @@ Hey, Netology
 
 ![build](img/01-build.png)
 
+---
+
+## Задача 2
+
+```bash
+docker run -d --name ShushnovAA-custom-nginx-t2 -p 127.0.0.1:8080:80 custom-nginx:1.0.0
+docker rename ShushnovAA-custom-nginx-t2 custom-nginx-t2
+```
+
+![run](img/02-run.png)
+
+Индекс-страница доступна по `curl http://127.0.0.1:8080`.
+
