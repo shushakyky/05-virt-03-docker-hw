@@ -77,3 +77,20 @@ Ctrl-C отправил этому процессу сигнал SIGINT, nginx �
 Docker по-прежнему слушает 8080 на хосте и пробрасывает трафик на 80-й порт контейнера (`docker port` это показывает),
 но nginx внутри теперь слушает 81-й, на 80-м никого нет — поэтому `curl http://127.0.0.1:8080` получает `Empty reply from server`.
 
+---
+
+## Задача 4
+
+```bash
+docker run -d --name centos-t4 -v $(pwd):/data centos:7 sleep infinity
+docker run -d --name debian-t4 -v $(pwd):/data debian:12 sleep infinity
+docker exec centos-t4 bash -c 'echo "file from centos container" > /data/from-centos.txt'
+echo "file from host" > host-file.txt
+docker exec debian-t4 bash -c 'ls -l /data; cat /data/*'
+```
+
+Оба контейнера смонтировали один и тот же каталог хоста, поэтому во втором контейнере видны и файл,
+созданный в первом контейнере, и файл, созданный на хосте:
+
+![volumes](img/06-volumes.png)
+
