@@ -94,3 +94,62 @@ docker exec debian-t4 bash -c 'ls -l /data; cat /data/*'
 
 ![volumes](img/06-volumes.png)
 
+---
+
+## Задача 5
+
+**5.1.** Запущен `compose.yaml`:
+
+![compose up](img/07-compose-up.png)
+
+Если в каталоге несколько файлов с поддерживаемыми именами, Compose берёт один из них по приоритету:
+`compose.yaml` — основное (каноническое) имя, а `docker-compose.yaml` поддерживается только для обратной совместимости.
+Об этом Compose и пишет в предупреждении: `Found multiple config files ... Using .../compose.yaml`.
+
+**5.2.** Чтобы запускались оба файла, в `compose.yaml` добавлен `include` ([compose.yaml](task5/compose.yaml)):
+
+```yaml
+version: "3"
+include:
+  - docker-compose.yaml
+services:
+  portainer:
+    network_mode: host
+    image: portainer/portainer-ce:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+```
+
+![include](img/08-include.png)
+
+**5.3.** Образ залит в локальный registry как `custom-nginx:latest`:
+
+```bash
+docker tag custom-nginx:1.0.0 127.0.0.1:5000/custom-nginx:latest
+docker push 127.0.0.1:5000/custom-nginx:latest
+```
+
+![registry push](img/09-registry-push.png)
+
+**5.4–5.5.** Начальная настройка Portainer выполнена (создан администратор), выбрано окружение `local`:
+
+![portainer home](img/10-portainer-home.png)
+
+Стек задеплоен через Stacks → Add stack → Web editor:
+
+![web editor](img/11-portainer-web-editor.png)
+
+Задеплоенный стек `netology-nginx`:
+
+![stack](img/12-portainer-stack.png)
+
+**5.6.** Inspect контейнера с nginx, Tree, поле `Config` — от `AppArmorProfile` до `Driver`:
+
+![inspect](img/14-container-inspect.png)
+
+**5.7.** После удаления `compose.yaml` Compose работает только с `docker-compose.yaml`, в котором нет сервиса `portainer`.
+Контейнер `task5-portainer-1` при этом остался запущенным и относится к тому же проекту `task5`, поэтому Compose
+предупреждает о «сиротском» (orphan) контейнере и предлагает удалить его флагом `--remove-orphans`.
+Предложенное действие выполнено, затем проект погашен одной командой `docker compose down`:
+
+![orphans](img/13-orphans-down.png)
